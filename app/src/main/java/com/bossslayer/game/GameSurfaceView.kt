@@ -1,4 +1,4 @@
-package com.boss slayer.game
+package com.bossslayer.game
 
 import android.content.Context
 import android.opengl.GLSurfaceView
@@ -7,23 +7,19 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
 class GameSurfaceView(context: Context) : GLSurfaceView(context) {
-    private val gameRenderer = GameRenderer()
-
     init {
         setEGLContextClientVersion(3)
         preserveEGLContextOnPause = true
-        setRenderer(gameRenderer)
+        setRenderer(GameRenderer())
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 
-    fun sendAction(action: Int) { queueEvent { nativeAction(action) } }
+    fun sendAction(action: Int) { queueEvent { nativeActionNative(action) } }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
-            val widthHalf = width / 2f
-            val action = if (event.x < widthHalf) 1 else 0
+            val action = if (event.x < width / 2f) 1 else 0
             sendAction(action)
-            return true
         }
         return true
     }
@@ -36,10 +32,9 @@ class GameSurfaceView(context: Context) : GLSurfaceView(context) {
 
     companion object {
         init { System.loadLibrary("boss_slayer") }
-        @JvmStatic private external fun nativeInit()
-        @JvmStatic private external fun nativeResize(width: Int, height: Int)
-        @JvmStatic private external fun nativeRender()
-        @JvmStatic fun nativeAction(action: Int) { nativeActionNative(action) }
-        @JvmStatic private external fun nativeActionNative(action: Int)
+        @JvmStatic external fun nativeInit()
+        @JvmStatic external fun nativeResize(width: Int, height: Int)
+        @JvmStatic external fun nativeRender()
+        @JvmStatic external fun nativeActionNative(action: Int)
     }
 }
